@@ -1,0 +1,121 @@
+version: 4
+privacy:
+  processing_mode: local_first
+  allow_external_services: false
+  remote_vision_requires_explicit_approval: true
+  self_hosted_vlm_endpoint_allowlist: [localhost, 127.0.0.1, private-network]
+  retain_intermediates: true
+  retention_days: 7
+classification:
+  granularity: page_and_region
+  native_text_coverage_min: 0.80
+  scanned_text_coverage_max: 0.20
+  uncertain_route: hybrid
+source_render:
+  enabled: true
+  user_output: false
+  purpose: [ocr_input, asset_extraction, visual_validation]
+  dpi: 400
+  image_format: png
+  compression: lossless
+  crop_or_deskew: false
+  exact_page_dimensions: true
+image_planning:
+  dpi: 300
+  page_first: true
+  page_first_conditions:
+    - scanned_page_text_chars_below_40_and_image_coverage_at_least_0.60
+    - image_coverage_at_least_0.40
+    - image_count_at_least_4_and_coverage_at_least_0.20
+    - image_count_at_least_12
+  max_page_side: 3600
+  max_page_pixels: 16000000
+  max_tile_side: 1800
+  tile_overlap: 144
+  padding_ratio: 0.015
+  min_area_ratio: 0.002
+  exact_sha256_dedup: true
+  alias_to_canonical_result_reuse: true
+  perceptual_dedup: false
+  keep_stamp_regions: true
+ocr:
+  engine: paddleocr_pp_structure_v3
+  device: auto
+  model_profile: auto
+  cpu_profile:
+    layout_model: PP-DocLayout-S
+    text_detection_model: PP-OCRv5_mobile_det
+    text_recognition_model: PP-OCRv5_mobile_rec
+  gpu_profile: server
+  seal_recognition: false
+  reuse_model_instance: true
+  input_batch_size: 1
+  max_batch_pixels: 6000000
+  batch_size_buckets: [aspect_ratio, pixel_area]
+  text_recognition_batch_size: 8
+  preserve_seals_as_images: true
+  recursive_batch_isolation_on_error: true
+  max_model_replicas: 1
+  stream_large_jobs: true
+  persistent_cache: true
+  cache_key: [crop_sha256, engine_version, pipeline_config_hash, table_enabled, seal_enabled]
+  model_weights_bundled: false
+  model_cache_path: /home/agent/.cache/paddlex
+  missing_model_cache: BLOCKED
+precision:
+  engine: paddleocr_vl
+  pipeline_version: v1.6
+  input_granularity: full_page
+  page_render_dpi: 300
+  page_max_side: 4200
+  page_max_pixels: 16000000
+  selected_pages_only: true
+  input_batch_size: 8
+  max_batch_pixels: 48000000
+  batch_size_buckets: [aspect_ratio, pixel_area]
+  use_internal_queues: true
+  use_layout_detection: true
+  use_seal_recognition: true
+  use_ocr_for_image_block: true
+  vl_rec_max_concurrency: 4
+  persistent_cache: true
+  cache_key: [page_sha256, pipeline_version, backend, device, queue_option, layout_options]
+  batch_failure_fallback: isolate_failed_batch_only
+  remote_backend_requires_approval: true
+vision_fallback:
+  enabled: optional
+  request_mode: bounded_page_level_requests
+  default_workers: 4
+  max_workers: 8
+  requests_per_minute: 60
+  max_input_side: 3072
+  page_batching: true
+  cache: true
+routing:
+  send_page_to_precision_if:
+    - any_region_ocr_failed
+    - critical_field_region_detected
+    - low_confidence_or_uncertain_span
+    - table_region_requires_review
+    - seal_or_signature_region
+    - OCR_VLM_disagreement
+  default_ocr_confidence_threshold: 0.90
+  aggregate_region_jobs_to_one_page_job: true
+intermediate:
+  schema: schemas/document-ir.schema.json
+  image_job_schema: schemas/image-job.schema.json
+  image_result_schema: schemas/image-result.schema.json
+  coordinate_unit: pdf_point
+  coordinate_origin: top_left
+  preserve_raw_and_normalized_text: true
+  persist_full_engine_tensors: false
+  keep_ocr_and_vision_hypotheses_separate: true
+  keep_page_level_precision_parse: true
+validation:
+  renderer: libreoffice
+  dpi: 150
+  compare_page_geometry: true
+  visual_diff: true
+  sequence_text_diff: true
+  critical_field_gate: hard_block
+  image_region_coverage: true

@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Adversarial Code Review Finding",
+  "type": "object",
+  "required": [
+    "id",
+    "claim",
+    "status",
+    "severity",
+    "confidence",
+    "location",
+    "preconditions",
+    "impact",
+    "evidence",
+    "challenge"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "claim": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "discovered",
+        "evidence_building",
+        "challenging",
+        "confirmed",
+        "narrowed",
+        "needs_engineer_confirmation",
+        "rejected"
+      ]
+    },
+    "severity": {
+      "enum": [
+        "critical",
+        "high",
+        "medium",
+        "low",
+        "informational"
+      ]
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "location": {
+      "type": "object",
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "start_line": {
+          "type": "integer"
+        },
+        "end_line": {
+          "type": "integer"
+        },
+        "blob_sha": {
+          "type": "string"
+        }
+      }
+    },
+    "preconditions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "trigger_path": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "expected_behavior": {
+      "type": "string"
+    },
+    "actual_behavior": {
+      "type": "string"
+    },
+    "impact": {
+      "type": "string"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "reference",
+          "supports"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "source",
+              "diff",
+              "test",
+              "static_analysis",
+              "runtime",
+              "config",
+              "schema"
+            ]
+          },
+          "reference": {
+            "type": "string"
+          },
+          "supports": {
+            "type": "string"
+          },
+          "result": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "challenge": {
+      "type": "object",
+      "required": [
+        "required",
+        "result"
+      ],
+      "properties": {
+        "required": {
+          "type": "boolean"
+        },
+        "result": {
+          "enum": [
+            "not_required",
+            "upheld",
+            "narrowed",
+            "rejected",
+            "unresolved"
+          ]
+        },
+        "counter_evidence": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "surviving_evidence": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "challenger_summary": {
+          "type": "string"
+        }
+      }
+    },
+    "engineer_questions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "remediation_direction": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}

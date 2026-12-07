@@ -1,0 +1,38 @@
+version: 2
+source_render_diagnostic:
+  page_count_delta_max: 0
+  page_geometry_delta_pt_max: 0.5
+  purpose: [ocr_input, asset_extraction, editable_docx_visual_comparison]
+  user_output: false
+editable_output:
+  critical_field_exact_match: 1.0
+  missing_clause_count: 0
+  unexplained_text_loss: 0
+  table_cell_exact_match: 1.0
+  require_native_paragraphs: true
+  require_native_tables: true
+  require_native_numbering: true
+  on_critical_failure: BLOCKED
+  on_ambiguous_reconstruction: REVIEW_REQUIRED
+shared:
+  critical_fields:
+    - party_names
+    - registration_ids
+    - contract_amount
+    - currency
+    - percentages
+    - effective_date
+    - expiration_date
+    - payment_terms
+    - liability
+    - termination_conditions
+    - governing_law
+    - dispute_venue
+    - attachment_references
+    - signature_and_stamp_presence
+  no_llm_rewrite: true
+  require_source_traceability: true
+release:
+  required_output: contract-editable.docx
+  forbid_page_image_docx_fallback: true
+  require_all_critical_gates: true

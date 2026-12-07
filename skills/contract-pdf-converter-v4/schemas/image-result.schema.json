@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Contract Image Recognition Result",
+  "type": "object",
+  "required": ["job_id", "status"],
+  "properties": {
+    "job_id": {"type": "string"},
+    "status": {"enum": ["OK", "CACHED", "FAILED", "DRY_RUN"]},
+    "backend": {"type": "string"},
+    "attempts": {"type": "integer"},
+    "error": {"type": "string"},
+    "result": {
+      "type": "object",
+      "properties": {
+        "text": {"type": "string"},
+        "elements": {"type": "array", "items": {"type": "object", "properties": {
+          "type": {"type": "string"}, "text": {"type": "string"},
+          "bbox_norm": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4},
+          "confidence": {"type": "number", "minimum": 0, "maximum": 1}
+        }}},
+        "uncertain_spans": {"type": "array"},
+        "contains_table": {"type": "boolean"},
+        "contains_stamp_or_signature": {"type": "boolean"},
+        "needs_human_review": {"type": "boolean"}
+      }
+    }
+  }
+}

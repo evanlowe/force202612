@@ -1,0 +1,12 @@
+# Explicit font substitutions for editable reconstruction only.
+# Fidelity output uses source page renders and is not affected by these mappings.
+font_fallbacks:
+  "宋体": ["Noto Serif CJK SC", "SimSun"]
+  "新宋体": ["Noto Serif CJK SC", "SimSun"]
+  "黑体": ["Noto Sans CJK SC", "SimHei"]
+  "微软雅黑": ["Microsoft YaHei", "Noto Sans CJK SC"]
+  "仿宋": ["FangSong", "Noto Serif CJK SC"]
+  "楷体": ["KaiTi", "Noto Serif CJK SC"]
+policy:
+  do_not_embed_source_fonts_without_license_review: true
+  record_substitution_in_manifest: true

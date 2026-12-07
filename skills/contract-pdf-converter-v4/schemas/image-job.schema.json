@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Contract PDF Recognition Job",
+  "type": "object",
+  "required": [
+    "job_id",
+    "cache_key",
+    "page_no",
+    "source_bbox_pt",
+    "pixel_width",
+    "pixel_height",
+    "pixel_count",
+    "role_hint",
+    "priority",
+    "is_duplicate",
+    "canonical_job_id"
+  ],
+  "properties": {
+    "job_id": {
+      "type": "string"
+    },
+    "cache_key": {
+      "type": "string"
+    },
+    "source_sha256": {
+      "type": "string"
+    },
+    "page_no": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "region_index": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "tile_index": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "source_bbox_pt": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "crop_path": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "canonical_job_id": {
+      "type": "string"
+    },
+    "is_duplicate": {
+      "type": "boolean"
+    },
+    "pixel_width": {
+      "type": "integer"
+    },
+    "pixel_height": {
+      "type": "integer"
+    },
+    "pixel_count": {
+      "type": "integer"
+    },
+    "effective_dpi": {
+      "type": "number"
+    },
+    "role_hint": {
+      "enum": [
+        "full_page_scan",
+        "full_page_hybrid",
+        "embedded_image",
+        "small_graphic_or_stamp"
+      ]
+    },
+    "task_type": {
+      "enum": [
+        "page_ocr",
+        "region_ocr"
+      ]
+    },
+    "priority": {
+      "type": "integer"
+    },
+    "perceptual_hash": {
+      "type": "string"
+    },
+    "page_processing_mode": {
+      "enum": [
+        "full_page_scan",
+        "full_page_hybrid",
+        "sparse_regions"
+      ]
+    },
+    "page_image_coverage": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "page_image_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "text_layer_chars_on_page": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

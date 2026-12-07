@@ -1,0 +1,4 @@
+# Shared OCR/document parsing packages. The image selects a CPU or GPU
+# PaddlePaddle runtime separately through PADDLE_RUNTIME_PACKAGE.
+paddleocr[doc-parser]==3.7.0
+paddlex==3.7.2

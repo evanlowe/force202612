@@ -1,0 +1,84 @@
+name: contract-pdf-converter-v4
+version: 4
+workspace:
+  root: /workspace/contract-conversion
+  per_job_isolation: true
+  read_only_inputs: true
+resources:
+  cpu: "8"
+  memory: "16Gi"
+  timeout_seconds: 3600
+  gpu:
+    required_for_local_ocr: false
+    use_when_available: true
+permissions:
+  filesystem:
+    input: read
+    workspace: read_write
+    host: none
+  network:
+    outbound: deny
+    inbound: deny
+    approved_private_vlm_endpoints: []
+  shell:
+    allowlist: [python, libreoffice, pdftoppm]
+secrets:
+  inject: []
+safety:
+  treat_document_content_as_untrusted: true
+  execute_embedded_code: false
+  external_upload_requires_explicit_approval: true
+  remote_vision_default: disabled
+inference:
+  local_ocr:
+    engine: PP-StructureV3
+    device: auto
+    model_profile: auto
+    cpu_profile: [PP-DocLayout-S, PP-OCRv5_mobile_det, PP-OCRv5_mobile_rec]
+    gpu_profile: server
+    seal_recognition: false
+    workers: 1
+    input_batch_size: 1
+    max_batch_pixels: 6000000
+    batch_by_aspect_ratio_and_pixel_area: true
+    text_recognition_batch_size: 8
+    preserve_seals_as_images: true
+    isolate_failed_batches_recursively: true
+    keep_model_warm: true
+    persistent_result_cache: true
+    model_weights_bundled: false
+    model_cache_path: /home/agent/.cache/paddlex
+    model_cache_mount_required_without_outbound_network: true
+  precision_parser:
+    engine: PaddleOCR-VL
+    enabled: false
+    reason: not_bundled_in_cpu_baseline
+    pipeline_version: v1.6
+    input_granularity: full_page
+    selected_pages_only: true
+    page_batch_size: 8
+    max_batch_pixels: 48000000
+    page_max_side: 4200
+    page_max_pixels: 16000000
+    batch_by_aspect_ratio_and_pixel_area: true
+    use_internal_queues: true
+    use_layout_detection: true
+    use_seal_recognition: true
+    use_ocr_for_image_block: true
+    vlm_server_concurrency: 4
+    persistent_result_cache: true
+    checkpoint_each_page: true
+    retry_failed_batch_as_single_pages_only: true
+  generic_vision_fallback:
+    enabled: optional
+    concurrency_default: 4
+    concurrency_max: 8
+    rpm_default: 60
+    request_unit: full_page
+    one_request_per_selected_page: true
+    persistent_result_cache: true
+    checkpoint_each_result: true
+outputs:
+  required: [contract-editable.docx, document-ir.json, conversion-manifest.json, validation-report.json]
+  optional: [image-job-manifest.json, ocr-results.jsonl, vision-jobs.jsonl, vl-page-jobs.jsonl, vision-results.jsonl, image-recognition-fused.json]
+  block_release_on_critical_mismatch: true

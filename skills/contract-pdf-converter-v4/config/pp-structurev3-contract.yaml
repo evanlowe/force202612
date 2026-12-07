@@ -1,0 +1,25 @@
+# PaddleOCR 3.x / PP-StructureV3 tuning fragment.
+# Merge into the PP-StructureV3 config shipped with the installed package and
+# validate module names against the exact deployed PaddleOCR minor version.
+SubModules:
+  TextRecognition:
+    batch_size: 8
+    score_thresh: 0.0
+  TextLineOrientation:
+    batch_size: 4
+  SealTextRecognition:
+    batch_size: 4
+  TableClassification:
+    batch_size: 2
+  WiredTableStructureRecognition:
+    batch_size: 2
+  WirelessTableStructureRecognition:
+    batch_size: 2
+
+# Shared runtime profile:
+# - Keep one warmed PPStructureV3 instance per worker.
+# - Resolve auto to GPU/server when CUDA is available; otherwise use CPU/S+mobile.
+# - Pass a list of similarly-sized crop paths to predict(input=...).
+# - Use predict_iter for very large documents when streaming results is preferred.
+# - Start at page batch-size 1 and a 6 MP pixel budget; raise only after measuring RSS and latency.
+# - Enable orientation/unwarping only for pages where detector flags skew/rotation.

@@ -1,0 +1,31 @@
+# Runtime profile for the optional PaddleOCR-VL precision worker.
+# Keep this config private to the runtime; inject server API keys through secrets.
+pipeline_version: v1.6
+client:
+  device: auto
+  input_batch_size: 8
+  max_batch_pixels: 48000000
+  batch_bucketing: [aspect_ratio, pixel_area]
+  use_queues: true
+  use_layout_detection: true
+  use_seal_recognition: true
+  use_ocr_for_image_block: true
+  page_render_dpi: 300
+  page_max_side: 4200
+  page_max_pixels: 16000000
+vlm:
+  backend: vllm-server
+  server_url: http://paddleocr-vl.internal:8000/v1
+  api_model_name: PaddlePaddle/PaddleOCR-VL-1.6
+  max_concurrency: 4
+  # Tune server separately; these values are starting points, not universal defaults.
+  max_num_seqs: 32
+  gpu_memory_utilization: 0.80
+cache:
+  enabled: true
+  database: work/cache/paddleocr-vl.sqlite
+  key_fields: [page_sha256, pipeline_version, backend, device, use_queues, use_layout_detection, use_seal_recognition, use_ocr_for_image_block]
+privacy:
+  remote_service_must_be_private: true
+  require_explicit_approval: true
+  never_send_to_public_api_by_default: true
