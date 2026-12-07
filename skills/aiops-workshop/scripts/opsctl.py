@@ -4,13 +4,16 @@
 import argparse
 import json
 import os
+import ssl
 import subprocess
 import sys
 from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
+from urllib.request import HTTPSHandler, ProxyHandler, Request, build_opener, urlopen
 
 HOST = "s13fdjmn9ieea14e0ukm5.apigateway-cn-shanghai.volceapi.com"
 PLACEHOLDER = "studio-aiops-placeholder"
+LOCAL_ENDPOINT = "https://127.0.0.1:19092"
+LEGACY_ENDPOINT = "https://relay.studio.invalid"
 
 
 def query(path):
@@ -18,10 +21,18 @@ def query(path):
     if not token:
         raise ValueError("当前环境尚未绑定 AIOPS_API_KEY")
     endpoint = os.environ.get("STUDIO_CREDENTIAL_ENDPOINT")
-    if endpoint != "https://relay.studio.invalid" or token != PLACEHOLDER:
+    if endpoint not in (LOCAL_ENDPOINT, LEGACY_ENDPOINT) or token != PLACEHOLDER:
         raise ValueError("请用绑定演练凭据的 Studio 环境运行")
+    open_request = urlopen
+    if endpoint == LOCAL_ENDPOINT:
+        # 沙箱内的入口使用 Studio 提供的 CA，应直接连接
+        ca_file = os.environ.get("STUDIO_CREDENTIAL_CA")
+        if not ca_file:
+            raise ValueError("当前环境缺少 Studio 托管入口的 CA 证书")
+        tls = HTTPSHandler(context=ssl.create_default_context(cafile=ca_file))
+        open_request = build_opener(ProxyHandler({}), tls).open
     request = Request(f"{endpoint}/{HOST}{path}", headers={"Authorization": f"Bearer {token}"})
-    with urlopen(request, timeout=15) as response:
+    with open_request(request, timeout=15) as response:
         data = json.load(response)
     if data.get("source") != "mock" or not data.get("snapshot"):
         raise ValueError("运维网关未返回演练快照")
