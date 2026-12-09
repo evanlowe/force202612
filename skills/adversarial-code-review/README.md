@@ -28,7 +28,7 @@ The host harness must provide:
 - GitHub PR or GitLab MR diff/repository retrieval;
 - isolated specialist reviewer execution;
 - an independent challenger execution context;
-- persistent state keyed by provider, repository, PR/MR number, and head SHA;
+- persistent state keyed by provider, provider host, repository, PR/MR number, base SHA, and head SHA;
 - optional test/static-analysis execution;
 - optional provider comment publication behind approval.
 

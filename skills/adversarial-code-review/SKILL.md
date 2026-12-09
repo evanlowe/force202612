@@ -25,7 +25,7 @@ Do not ask the user for repository, branch, or commit details when they can be o
 
 ## PR URL normalization
 
-Normalize the user-provided PR/MR URL before retrieving diffs. The original URL remains the canonical review target; the normalized URL is only a diff retrieval endpoint.
+Normalize the user-provided PR/MR URL before retrieving diffs. Build a canonical review URL from the validated provider host, repository path, and change number; never store or render userinfo, query parameters, or fragments from the user-provided URL. The normalized URL is only a diff retrieval endpoint.
 
 ### GitHub Pull Requests
 
@@ -40,7 +40,7 @@ Parsing rules:
 1. Parse `owner`, `repo`, and numeric PR `number` from the URL path.
 2. Ignore optional page suffixes such as `/changes`, trailing slashes, and query parameters.
 3. Reject URLs that do not match the expected GitHub PR path; do not guess missing path segments.
-4. Preserve the original PR URL and record the normalized diff URL in the review run metadata.
+4. Record the sanitized canonical PR URL and normalized diff URL in the review run metadata. Do not preserve the raw user-provided URL when it contains discarded components.
 5. Fetch the normalized URL and validate the HTTP status and that the response is a plausible unified diff before treating it as retrieved evidence.
 6. If retrieval fails, fall back to the GitHub PR API / configured GitHub connector to obtain the diff. Do not claim that a diff was reviewed unless it was actually retrieved.
 7. Pin all review evidence to the PR head SHA obtained from trusted PR metadata. A diff URL alone does not establish the reviewed head SHA.
@@ -79,12 +79,18 @@ Use the bundled acquisition script from this skill directory. It applies a porta
 ```bash
 python3 scripts/acquire_git_context.py \
   --repository-url "$repository_url" \
+  --head-repository-url "$head_repository_url" \
+  --allowed-host "$provider_host" \
   --head-sha "$head_sha" \
   --base-sha "$base_sha" \
-  --timeout 180
+  --timeout 180 \
+  --max-bytes 1073741824 \
+  --min-free-bytes 268435456
 ```
 
-Run it from the skill directory or resolve its installed absolute path first. Do not replace a pinned base with the current target branch: that branch may advance during review. If the provider refuses reachable-SHA fetches, use provider refs only after verifying they resolve to the pinned SHAs. If history beyond the two pinned snapshots is required, deepen the fetch in a separate bounded step and state the added scope; never silently fall back to an unbounded clone.
+Run it from the skill directory or resolve its installed absolute path first. Obtain the base and head repository URLs from trusted provider metadata; for a fork PR/MR, pass their respective URLs instead of assuming both commits are available from one remote. Repeat `--allowed-host` only for provider instances trusted by the configured integration. For private repositories, place the provider-generated authorization header in an environment variable and pass only its name with `--http-extra-header-env`; use `--head-http-extra-header-env` when the fork requires a different credential. Never put credentials in a URL or command-line argument.
+
+Do not replace a pinned base with the current target branch: that branch may advance during review. If the provider refuses reachable-SHA fetches, use provider refs only after verifying they resolve to the pinned SHAs. If history beyond the two pinned snapshots is required, deepen the fetch in a separate bounded step and state the added scope; never silently fall back to an unbounded clone. On failure, the script removes the partial repository so the same destination can be retried safely.
 
 ## Preconditions and access
 
@@ -100,8 +106,8 @@ Run it from the skill directory or resolve its installed absolute path first. Do
 ### Phase 0 — Resolve and pin the review target
 
 - Fetch PR/MR metadata, source/target branches, current `head_sha`, `base_sha`, author, state, labels, description, changed paths, and diff.
-- Pin the review to `(provider, repository_id, change_number, head_sha)`.
-- If the PR/MR head changes during review, mark the run `STALE`, discard publishable conclusions tied to the old head, and restart against the new head.
+- Pin the review to `(provider, provider_host, repository_id, change_number, base_sha, head_sha)`.
+- If the PR/MR head or base changes during review, mark the run `STALE`, discard publishable conclusions tied to the old revision pair, and restart against the new pair.
 - Do not silently review only a truncated diff. Detect pagination and fetch all diff pages; report files that could not be retrieved.
 
 ### Phase 1 — Build the change map and narrow scope
@@ -220,9 +226,9 @@ Every published finding must have:
 
 ### Phase 7 — Freshness and continuous review
 
-- Persist review state keyed by `provider + repository_id + change_number + head_sha`.
+- Persist review state keyed by `provider + provider_host + repository_id + change_number + base_sha + head_sha`.
 - Deduplicate by normalized claim + location + causal path, not title alone.
-- On a new head SHA, create a new review generation and invalidate prior approvals/findings as current-head conclusions.
+- On a new base or head SHA, create a new review generation and invalidate prior approvals/findings as current-revision conclusions.
 - Reuse prior evidence only when its blob SHA is unchanged; revalidate call paths affected by the new diff.
 - If the same candidate recurs, show whether it is unchanged, fixed, regressed, or newly introduced.
 - Never present an old-head finding as current without revalidation.

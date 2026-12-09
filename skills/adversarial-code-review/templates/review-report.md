@@ -1,6 +1,6 @@
 # Adversarial Code Review
 
-- **PR/MR:** {{review_url}}
+- **PR/MR:** {{canonical_review_url}}
 - **Provider / Repository / Number:** {{provider}} / {{repository_id}} / {{change_number}}
 - **Base SHA:** `{{base_sha}}`
 - **Reviewed Head SHA:** `{{head_sha}}`
