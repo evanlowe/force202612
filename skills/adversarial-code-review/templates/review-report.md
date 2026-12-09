@@ -1,13 +1,22 @@
 # Adversarial Code Review
 
-- **MR:** {{mr_url}}
-- **Project / IID:** {{project_id}} / !{{iid}}
+- **PR/MR:** {{review_url}}
+- **Provider / Repository / Number:** {{provider}} / {{repository_id}} / {{change_number}}
 - **Base SHA:** `{{base_sha}}`
 - **Reviewed Head SHA:** `{{head_sha}}`
 - **Status:** {{review_status}}
 
+## Merge recommendation
+{{merge_recommendation}}
+
 ## Executive summary
 {{summary}}
+
+## Change overview
+{{change_overview}}
+
+## Code quality
+{{code_quality}}
 
 ## Confirmed findings
 {{confirmed_findings}}

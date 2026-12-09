@@ -1,6 +1,6 @@
 # Adversarial Code Review Skill
 
-A GitLab MR URL is the only required user input. The skill orchestrates evidence collection, specialist review, independent adversarial challenge, adjudication, and a traceable report.
+A GitHub PR or GitLab MR URL is the only required user input. The skill orchestrates bounded evidence collection, specialist review, independent adversarial challenge, adjudication, and a traceable report.
 
 ## Install
 
@@ -8,8 +8,8 @@ Copy `adversarial-code-review/` into the AgentKit/OpenClaw skills directory and 
 
 ## Configure
 
-Provide a GitLab integration with read access to:
-- merge requests and diffs;
+Provide a GitHub or GitLab integration with read access to:
+- pull/merge requests and diffs;
 - repository files at a specified commit;
 - commit metadata and changed paths;
 - optionally pipelines and job/test results.
@@ -18,16 +18,18 @@ Keep write access disabled unless a separately governed publishing workflow is e
 
 ## Invoke
 
-`Review this PR: https://gitlab.example.com/group/project/-/merge_requests/123`
+`Review this PR: https://github.com/example/project/pull/123`
+
+`Review this MR: https://gitlab.example.com/group/project/-/merge_requests/123`
 
 ## Required orchestration
 
 The host harness must provide:
-- GitLab MR/diff/repository retrieval;
+- GitHub PR or GitLab MR diff/repository retrieval;
 - isolated specialist reviewer execution;
 - an independent challenger execution context;
-- persistent state keyed by project, MR IID, and head SHA;
+- persistent state keyed by provider, repository, PR/MR number, and head SHA;
 - optional test/static-analysis execution;
-- optional GitLab comment publication behind approval.
+- optional provider comment publication behind approval.
 
-This package defines the skill contract and schemas. It does not embed GitLab credentials or assume a particular connector/API implementation.
+This package defines the skill contract and schemas. It does not embed provider credentials or assume a particular connector/API implementation.
