@@ -1,11 +1,13 @@
 ---
 name: adversarial-code-review
 description: 对 GitHub PR 或 GitLab MR 做轻量静态代码审查，给出有具体代码证据的问题和合并建议。先输出静态结论；依赖下载和运行验证须经用户同意。
+metadata:
+  version: "v1"
 ---
 
 # 代码审查
 
-版本：`static-lightweight-v9`
+技能版本：`v1`。
 
 - 获取一个 PR/MR 的状态、base/head SHA 和 diff，浏览请求范围内所有改动。只在具体疑点需要时补读目标仓库内直接相关的代码或测试。材料不完整时说明缺口。
 - 一次阅读同时检查明显 Bug、安全、兼容性、代码质量和测试缺口，不按维度反复扫描，不穷尽调用链。证据足够或只能等待实测时，停止扩展并输出报告。
