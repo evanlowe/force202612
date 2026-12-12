@@ -1,33 +1,19 @@
 # Adversarial Code Review Skill
 
-A GitLab MR URL is the only required user input. The skill orchestrates evidence collection, specialist review, independent adversarial challenge, adjudication, and a traceable report.
+对一个 GitHub PR 或 GitLab MR 做轻量静态审查。覆盖请求范围内的 diff，只为具体疑点读取目标仓库中直接相关的代码或测试，先输出有证据的发现和合并建议。
 
-## Install
+默认不下载依赖、不运行测试或 E2E、不追第三方源码、不启动子智能体。额外验证只有在用户明确同意后执行，且必须限定版本、下载/安装/执行范围和耗时。确认问题与待验证假设分开，未执行测试不能称为通过。
 
-Copy `adversarial-code-review/` into the AgentKit/OpenClaw skills directory and register it using the platform's normal skill discovery mechanism.
+## 安装与调用
 
-## Configure
+将 `adversarial-code-review/` 放入平台技能目录，通过平台正常注册机制发现。只需提供 PR/MR URL；平台需具备读取元数据、diff 和固定 SHA 文件的能力。
 
-Provide a GitLab integration with read access to:
-- merge requests and diffs;
-- repository files at a specified commit;
-- commit metadata and changed paths;
-- optionally pipelines and job/test results.
+```text
+请 Review https://github.com/example/project/pull/123
+```
 
-Keep write access disabled unless a separately governed publishing workflow is enabled.
+任务面板可展示「获取 PR 信息与完整代码变更 → 审查代码逻辑、潜在问题与测试覆盖 → 整理问题证据并给出合并建议」，不设置目标时间。宿主提供计划工具时，智能体显式开始和完成各步骤，不能用最终文字代替状态更新。
 
-## Invoke
+发布包 `adversarial-code-review-sch` 使用相同正文和独立注册名；本仓库保留原技能目录与名称。正文版本标识为 `static-lightweight-v9`。
 
-`Review this PR: https://gitlab.example.com/group/project/-/merge_requests/123`
-
-## Required orchestration
-
-The host harness must provide:
-- GitLab MR/diff/repository retrieval;
-- isolated specialist reviewer execution;
-- an independent challenger execution context;
-- persistent state keyed by project, MR IID, and head SHA;
-- optional test/static-analysis execution;
-- optional GitLab comment publication behind approval.
-
-This package defines the skill contract and schemas. It does not embed GitLab credentials or assume a particular connector/API implementation.
+历史取码脚本及对抗复核资源不属于默认静态审查流程，不要求宿主提供独立审查代理或持久化审查状态；已有脚本不授权模型下载仓库或依赖。
